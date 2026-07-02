@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booze & Banter — Bar & Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Bebas+Neue&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050505;
+    --white: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dark: #a07830;
+    --gray: #1a1a1a;
+    --mid-gray: #333;
+    --light-gray: #888;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR ── */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width .25s, height .25s, background .25s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 38px; height: 38px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left .12s ease, top .12s ease, width .3s, height .3s;
+    opacity: .55;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 26px 60px;
+    transition: background .4s, padding .4s, border-color .4s;
+  }
+  nav.scrolled {
+    background: rgba(5,5,5,.96);
+    padding: 14px 60px;
+    border-bottom: 1px solid rgba(201,168,76,.2);
+    backdrop-filter: blur(12px);
+  }
+
+  /* ── LOGO PLACEMENT HINT ── */
+  .nav-logo {
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none; position: relative;
+  }
+  /* LOGO SLOT — replace .logo-circle contents with your actual logo image:
+     <img src="images/logo.png" style="width:46px;height:46px;object-fit:contain;border-radius:50%"> */
+  .logo-circle {
+    width: 46px; height: 46px;
+    background: var(--white);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    /* LOGO PLACEMENT: This circle is where your logo goes.
+       Swap the SVG inside for: <img src="images/logo.png" style="width:100%;height:100%;object-fit:cover"> */
+    transition: transform .3s;
+  }
+  nav:hover .logo-circle { transform: rotate(8deg) scale(1.05); }
+  .logo-circle svg { width: 28px; height: 28px; }
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; letter-spacing: .08em;
+    color: var(--white); line-height: 1.2;
+  }
+  .logo-text span {
+    display: block; font-size: .6rem; letter-spacing: .28em;
+    font-family: 'Montserrat', sans-serif; font-weight: 300;
+    color: var(--light-gray); text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: var(--white); text-decoration: none;
+    font-size: .68rem; letter-spacing: .2em; text-transform: uppercase;
+    font-weight: 500; opacity: .7; position: relative;
+    transition: opacity .2s, color .2s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; right: 100%;
+    height: 1px; background: var(--gold);
+    transition: right .3s ease;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+  .nav-links a:hover::after { right: 0; }
+  .nav-cta {
+    background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); padding: 10px 26px;
+    font-size: .62rem; letter-spacing: .22em; text-transform: uppercase;
+    font-family: 'Montserrat'; font-weight: 600; cursor: none;
+    transition: background .3s, color .3s, transform .2s, box-shadow .3s;
+  }
+  .nav-cta:hover {
+    background: var(--gold); color: var(--black);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(201,168,76,.35);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    height: 100vh; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('images/exterior.png') center/cover no-repeat;
+    /* REMOVED: filter: saturate(0) — images now show in COLOR */
+    filter: brightness(.38);
+    transform: scale(1.06);
+    animation: slowZoom 22s ease infinite alternate;
+  }
+  @keyframes slowZoom {
+    from { transform: scale(1.06); }
+    to   { transform: scale(1.14); }
+  }
+  /* Warm color overlay for atmosphere */
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg,
+      rgba(201,168,76,.08) 0%,
+      rgba(5,5,5,.5) 50%,
+      rgba(180,60,20,.06) 100%);
+    z-index: 1;
+  }
+  .hero-grain {
+    position: absolute; inset: 0; z-index: 2;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+    opacity: .35; pointer-events: none;
+  }
+  .hero-content {
+    position: relative; z-index: 3;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-size: .63rem; letter-spacing: .45em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 26px; font-weight: 500;
+    opacity: 0;
+    animation: fadeUp .8s .2s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 14vw, 13rem);
+    line-height: .86; letter-spacing: .03em;
+    color: var(--white);
+    text-shadow: 0 0 120px rgba(201,168,76,.12);
+    opacity: 0;
+    animation: fadeUp 1s .4s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .hero-title .and {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: .52em; color: var(--gold);
+  }
+  .hero-sub {
+    font-size: .68rem; letter-spacing: .38em; text-transform: uppercase;
+    color: rgba(245,240,232,.55); margin-top: 22px; font-weight: 300;
+    opacity: 0;
+    animation: fadeUp .8s .7s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .hero-ctas {
+    margin-top: 44px; display: flex; gap: 16px; justify-content: center;
+    opacity: 0;
+    animation: fadeUp .8s .9s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .btn-gold {
+    background: var(--gold); color: var(--black);
+    padding: 14px 40px; font-size: .65rem; letter-spacing: .22em; text-transform: uppercase;
+    font-family: 'Montserrat'; font-weight: 700; text-decoration: none; cursor: none;
+    transition: background .3s, transform .25s, box-shadow .3s;
+    display: inline-block;
+  }
+  .btn-gold:hover {
+    background: var(--gold-light); transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(201,168,76,.4);
+  }
+  .btn-ghost {
+    background: transparent; color: var(--white);
+    border: 1px solid rgba(245,240,232,.35);
+    padding: 14px 40px; font-size: .65rem; letter-spacing: .22em; text-transform: uppercase;
+    font-family: 'Montserrat'; font-weight: 600; text-decoration: none; cursor: none;
+    display: inline-block;
+    transition: border-color .3s, background .3s, transform .25s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--gold); background: rgba(201,168,76,.08);
+    transform: translateY(-2px);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scroll indicator */
+  .hero-scroll {
+    position: absolute; bottom: 36px; left: 50%;
+    transform: translateX(-50%); z-index: 3;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(245,240,232,.45); font-size: .58rem; letter-spacing: .3em; text-transform: uppercase;
+    animation: fadeIn 1s 1.5s both;
+  }
+  .scroll-line {
+    width: 1px; height: 56px;
+    background: linear-gradient(to bottom, transparent, var(--gold));
+    animation: scrollPulse 2.2s ease infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:.25} 50%{opacity:1} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ── TICKER (redesigned) ── */
+  .ticker-wrap {
+    position: relative; overflow: hidden;
+    background: var(--gold); padding: 0;
+    border-top: 1px solid var(--gold-dark);
+    border-bottom: 1px solid var(--gold-dark);
+  }
+  .ticker-inner {
+    display: flex; align-items: stretch;
+  }
+  .ticker-label {
+    background: var(--black); color: var(--gold);
+    padding: 0 28px;
+    font-family: 'Bebas Neue'; font-size: 1rem; letter-spacing: .18em;
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap; z-index: 2;
+    border-right: 2px solid var(--gold-dark);
+    flex-shrink: 0;
+  }
+  .ticker-label::before {
+    content: ''; width: 7px; height: 7px;
+    background: var(--gold); border-radius: 50%;
+    animation: pulse 1.4s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.6);opacity:.6} }
+  .ticker-track {
+    overflow: hidden; flex: 1; padding: 13px 0;
+  }
+  .ticker {
+    display: inline-flex; gap: 0;
+    animation: ticker 30s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    display: inline-flex; align-items: center; gap: 18px;
+    padding: 0 36px;
+    font-family: 'Bebas Neue'; font-size: 1.15rem;
+    color: var(--black); letter-spacing: .14em;
+  }
+  .ticker-sep {
+    width: 5px; height: 5px; background: rgba(5,5,5,.4);
+    border-radius: 50%; flex-shrink: 0;
+  }
+  @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .ticker-wrap:hover .ticker { animation-play-state: paused; }
+
+  /* ── SECTION COMMONS ── */
+  section { padding: 120px 60px; }
+  .section-label {
+    font-size: .58rem; letter-spacing: .45em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 14px; font-weight: 600;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+    line-height: 1.06; font-weight: 900;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .divider { width: 55px; height: 1px; background: var(--gold); margin: 26px 0; }
+
+  /* ── ABOUT ── */
+  .about {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    background: var(--gray); position: relative; overflow: hidden;
+  }
+  .about::before {
+    content: 'B&B';
+    position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+    font-family: 'Bebas Neue'; font-size: 18rem;
+    color: rgba(201,168,76,.04); pointer-events: none; line-height: 1;
+  }
+  .about-img-wrap { position: relative; height: 580px; }
+  .about-img-main {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    /* COLOR — no filter */
+    display: block;
+    transition: transform .6s ease;
+  }
+  .about-img-wrap:hover .about-img-main { transform: scale(1.02); }
+  .about-img-accent {
+    position: absolute; bottom: -28px; right: -28px;
+    width: 54%; height: 54%;
+    object-fit: cover;
+    border: 4px solid var(--gray);
+    transition: transform .5s ease, box-shadow .5s;
+  }
+  .about-img-wrap:hover .about-img-accent {
+    transform: translate(-4px, -4px);
+    box-shadow: 8px 8px 0 var(--gold);
+  }
+  .about-text { position: relative; z-index: 1; }
+  .about-text p {
+    color: var(--light-gray); line-height: 1.9;
+    font-size: .88rem; font-weight: 300; margin-bottom: 18px;
+  }
+  .about-text p strong { color: var(--white); font-weight: 600; }
+  .about-stats {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 22px; margin-top: 46px; padding-top: 46px;
+    border-top: 1px solid var(--mid-gray);
+  }
+  .stat-num {
+    font-family: 'Bebas Neue'; font-size: 3rem; color: var(--gold); line-height: 1;
+    transition: color .3s;
+  }
+  .about-stats > div:hover .stat-num { color: var(--gold-light); }
+  .stat-label {
+    font-size: .6rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--light-gray); margin-top: 4px;
+  }
+
+  /* ── EVENTS ── */
+  .events { background: var(--black); }
+  .events-header {
+    display: flex; align-items: flex-end;
+    justify-content: space-between; margin-bottom: 56px;
+  }
+  .events-filter { display: flex; gap: 10px; }
+  .filter-btn {
+    background: transparent; border: 1px solid var(--mid-gray);
+    color: var(--light-gray); padding: 8px 20px;
+    font-size: .62rem; letter-spacing: .15em; text-transform: uppercase;
+    font-family: 'Montserrat'; cursor: none;
+    transition: all .3s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--gold); border-color: var(--gold);
+    color: var(--black); font-weight: 700;
+  }
+  .events-grid {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 3px;
+  }
+  .event-card {
+    position: relative; aspect-ratio: 3/4;
+    overflow: hidden; background: var(--gray); cursor: none;
+  }
+  .event-card-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    /* COLOR — reduced filter */
+    filter: brightness(.7) saturate(1.1);
+    transition: transform .65s cubic-bezier(.16,1,.3,1), filter .4s;
+  }
+  .event-card:hover .event-card-img {
+    transform: scale(1.09);
+    filter: brightness(.85) saturate(1.2);
+  }
+  .event-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(5,5,5,.95) 0%, rgba(5,5,5,.2) 55%, transparent 100%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 28px;
+    transition: background .4s;
+  }
+  .event-card:hover .event-overlay {
+    background: linear-gradient(to top, rgba(5,5,5,.98) 0%, rgba(5,5,5,.35) 60%, transparent 100%);
+  }
+  .event-day { font-family: 'Bebas Neue'; font-size: 1rem; color: var(--gold); letter-spacing: .1em; }
+  .event-name {
+    font-family: 'Playfair Display'; font-size: 1.7rem;
+    font-weight: 900; line-height: 1.1; margin: 4px 0 8px;
+    transition: color .3s;
+  }
+  .event-card:hover .event-name { color: var(--gold-light); }
+  .event-details { font-size: .62rem; letter-spacing: .15em; text-transform: uppercase; color: var(--light-gray); }
+  .event-tag {
+    position: absolute; top: 18px; right: 18px;
+    background: var(--gold); color: var(--black);
+    font-size: .52rem; letter-spacing: .22em; text-transform: uppercase;
+    padding: 5px 12px; font-weight: 700;
+  }
+  /* Slide-up animation for event cards */
+  .event-card {
+    opacity: 0; transform: translateY(24px);
+    animation: cardIn .55s ease forwards;
+  }
+  .event-card:nth-child(1) { animation-delay: .05s; }
+  .event-card:nth-child(2) { animation-delay: .15s; }
+  .event-card:nth-child(3) { animation-delay: .25s; }
+  @keyframes cardIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── GALLERY ── */
+  .gallery { background: var(--gray); padding: 120px 0; }
+  .gallery-header { padding: 0 60px; margin-bottom: 56px; }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 300px 300px;
+    gap: 3px;
+  }
+  .gallery-item { overflow: hidden; position: relative; cursor: none; }
+  .gallery-item:first-child { grid-row: 1/3; }
+  .gallery-item img {
+    width: 100%; height: 100%; object-fit: cover;
+    /* COLOR — warm tint */
+    filter: brightness(.85) saturate(1.1);
+    transition: transform .65s ease, filter .4s;
+  }
+  .gallery-item:hover img {
+    transform: scale(1.07);
+    filter: brightness(1) saturate(1.25);
+  }
+  .gallery-item-overlay {
+    position: absolute; inset: 0;
+    background: rgba(5,5,5,0);
+    transition: background .3s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gallery-item:hover .gallery-item-overlay { background: rgba(5,5,5,.25); }
+  .gallery-expand {
+    width: 50px; height: 50px; border: 1px solid var(--white);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(.6) rotate(-45deg);
+    transition: opacity .3s, transform .35s;
+    color: var(--white); font-size: 1.4rem;
+  }
+  .gallery-item:hover .gallery-expand { opacity: 1; transform: scale(1) rotate(0); }
+
+  /* ── MENU ── */
+  .menu-preview {
+    background: var(--black);
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; align-items: stretch;
+  }
+  .menu-left {
+    padding: 100px 80px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .menu-right { position: relative; overflow: hidden; min-height: 600px; }
+  .menu-right img {
+    width: 100%; height: 100%; object-fit: cover;
+    /* COLOR */
+    filter: brightness(.65) saturate(1.1);
+    transition: transform 8s ease, filter .5s;
+  }
+  .menu-right:hover img { transform: scale(1.04); filter: brightness(.75) saturate(1.2); }
+  .menu-right::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to right, rgba(5,5,5,.5) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .menu-categories { margin-top: 44px; }
+  .menu-cat {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 0; border-bottom: 1px solid var(--mid-gray);
+    cursor: none; transition: padding .3s, border-color .3s;
+    position: relative; overflow: hidden;
+  }
+  .menu-cat::before {
+    content: ''; position: absolute; left: 0; bottom: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width .4s ease;
+  }
+  .menu-cat:hover { padding-left: 14px; border-color: transparent; }
+  .menu-cat:hover::before { width: 100%; }
+  .menu-cat-name {
+    font-family: 'Playfair Display'; font-size: 1.35rem;
+    font-weight: 700; transition: color .3s;
+  }
+  .menu-cat:hover .menu-cat-name { color: var(--gold); }
+  .menu-cat-count { font-size: .58rem; letter-spacing: .2em; color: var(--light-gray); }
+  .menu-arrow {
+    color: var(--gold); font-size: 1.1rem;
+    transition: transform .3s;
+  }
+  .menu-cat:hover .menu-arrow { transform: translateX(6px); }
+
+  /* ── VISIT ── */
+  .visit {
+    background: var(--gray); text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .visit::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(201,168,76,.07) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .visit-content { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+  .visit p { color: var(--light-gray); font-weight: 300; line-height: 1.9; margin: 18px 0 44px; }
+  .visit-info {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 36px; margin-bottom: 56px; text-align: left;
+  }
+  .info-block {
+    padding: 24px; border: 1px solid rgba(201,168,76,.15);
+    transition: border-color .3s, background .3s;
+  }
+  .info-block:hover {
+    border-color: rgba(201,168,76,.5);
+    background: rgba(201,168,76,.04);
+  }
+  .info-block-label {
+    font-size: .52rem; letter-spacing: .32em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 10px;
+  }
+  .info-block-value {
+    font-family: 'Playfair Display'; font-size: .95rem;
+    line-height: 1.65; font-weight: 700;
+  }
+  .visit-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-block; background: var(--white); color: var(--black);
+    padding: 15px 44px; font-size: .68rem; letter-spacing: .24em; text-transform: uppercase;
+    font-family: 'Montserrat'; font-weight: 700; text-decoration: none; cursor: none;
+    transition: background .3s, transform .25s, box-shadow .3s;
+  }
+  .btn-primary:hover {
+    background: var(--gold); transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(201,168,76,.35);
+  }
+  .btn-outline {
+    display: inline-block; background: transparent; color: var(--white);
+    border: 1px solid rgba(245,240,232,.3);
+    padding: 15px 44px; font-size: .68rem; letter-spacing: .24em; text-transform: uppercase;
+    font-family: 'Montserrat'; font-weight: 600; text-decoration: none; cursor: none;
+    transition: all .3s;
+  }
+  .btn-outline:hover {
+    border-color: var(--gold); color: var(--gold);
+    background: rgba(201,168,76,.06); transform: translateY(-2px);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black); border-top: 1px solid var(--mid-gray);
+    padding: 80px 60px 40px;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px; margin-bottom: 60px;
+  }
+  .footer-brand-desc {
+    font-size: .83rem; color: var(--light-gray);
+    line-height: 1.85; margin-top: 20px; font-weight: 300;
+  }
+  .footer-col h4 {
+    font-size: .58rem; letter-spacing: .32em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 22px; font-weight: 600;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 13px; }
+  .footer-col ul li a {
+    color: var(--light-gray); text-decoration: none;
+    font-size: .83rem; font-weight: 300;
+    transition: color .2s, padding-left .2s;
+    display: inline-block;
+  }
+  .footer-col ul li a:hover { color: var(--white); padding-left: 6px; }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 38px; border-top: 1px solid var(--mid-gray);
+    font-size: .68rem; color: var(--light-gray);
+  }
+  .social-links { display: flex; gap: 14px; }
+  .social-link {
+    width: 38px; height: 38px; border: 1px solid var(--mid-gray);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: var(--light-gray); text-decoration: none;
+    transition: all .3s; font-size: .8rem;
+  }
+  .social-link:hover {
+    border-color: var(--gold); color: var(--gold);
+    background: rgba(201,168,76,.1);
+    transform: translateY(-2px);
+  }
+
+  /* ── REVEAL ON SCROLL ── */
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity .85s ease, transform .85s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(5,5,5,.96); z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-img {
+    max-width: 90vw; max-height: 88vh; object-fit: contain;
+    /* COLOR in modal */
+    filter: none;
+    animation: modalIn .35s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes modalIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
+  .modal-close {
+    position: absolute; top: 28px; right: 36px;
+    font-size: 1.8rem; color: var(--white); cursor: none;
+    background: none; border: none; opacity: .6;
+    transition: opacity .2s, transform .2s;
+  }
+  .modal-close:hover { opacity: 1; transform: rotate(90deg); }
+
+  /* ── FLOATING PARTICLES (decorative) ── */
+  .particles {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+  }
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: var(--gold); opacity: 0;
+    animation: floatParticle var(--dur, 8s) var(--delay, 0s) ease-in-out infinite;
+  }
+  @keyframes floatParticle {
+    0%   { opacity: 0; transform: translateY(0) scale(1); }
+    20%  { opacity: var(--op, .3); }
+    80%  { opacity: var(--op, .3); }
+    100% { opacity: 0; transform: translateY(-120px) scale(.4); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    nav.scrolled { padding: 14px 24px; }
+    .nav-links, .nav-cta { display: none; }
+    section { padding: 80px 24px; }
+    .about { grid-template-columns: 1fr; }
+    .about-img-wrap { height: 320px; }
+    .events-grid { grid-template-columns: 1fr; }
+    .events-header { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gallery-item:first-child { grid-row: auto; grid-column: 1/3; aspect-ratio: 16/9; }
+    .menu-preview { grid-template-columns: 1fr; }
+    .menu-right { min-height: 280px; }
+    .menu-left { padding: 56px 24px; }
+    .visit-info { grid-template-columns: 1fr; gap: 16px; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 36px; }
+    .footer-bottom { flex-direction: column; gap: 20px; text-align: center; }
+    .hero-title { font-size: clamp(3.5rem, 18vw, 6rem); }
+    .hero-ctas { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="logo-circle">
+      <!--
+        ╔══════════════════════════════════════╗
+        ║  YOUR LOGO GOES HERE                 ║
+        ║  Replace this SVG with:              ║
+        ║  <img src="images/logo.png"          ║
+        ║    style="width:100%;height:100%;    ║
+        ║    object-fit:contain">              ║
+        ╚══════════════════════════════════════╝
+      -->
+      <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="8" width="16" height="44" rx="2" stroke="#050505" stroke-width="3"/>
+        <rect x="34" y="8" width="16" height="44" rx="2" stroke="#050505" stroke-width="3"/>
+        <line x1="10" y1="30" x2="26" y2="30" stroke="#050505" stroke-width="3"/>
+        <line x1="34" y1="30" x2="50" y2="30" stroke="#050505" stroke-width="3"/>
+      </svg>
+    </div>
+    <div class="logo-text">Booze & Banter<span>Bar & Restaurant</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <button class="nav-cta">Reserve a Table</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grain"></div>
+  <!-- Floating gold particles -->
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Nairobi's Premier Bar & Restaurant</div>
+    <h1 class="hero-title">
+      BOOZE<br><span class="and">&amp;</span><br>BANTER
+    </h1>
+    <p class="hero-sub">Baraka Mall · Naivasha Road · Nairobi</p>
+    <div class="hero-ctas">
+      <a href="#events" class="btn-gold">See What's On</a>
+      <a href="#visit" class="btn-ghost">Find Us</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- TICKER (redesigned) -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    <div class="ticker-label">Tonight</div>
+    <div class="ticker-track">
+      <div class="ticker" id="ticker">
+        <span class="ticker-item"><span class="ticker-sep"></span>Throwback Thursdays — Every Thursday</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Friday Finesse — Every Friday</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Saturday Fiesta — Every Saturday</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Sunday Sessions — Every Sunday</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>DJ Virtual Kim &amp; Guests — Live Every Weekend</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Shisha Available Nightly</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Open Daily from 5 PM Till Late</span>
+        <!-- duplicate for seamless loop -->
+        <span class="ticker-item"><span class="ticker-sep"></span>Throwback Thursdays — Every Thursday</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Friday Finesse — Every Friday</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Saturday Fiesta — Every Saturday</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Sunday Sessions — Every Sunday</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>DJ Virtual Kim &amp; Guests — Live Every Weekend</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Shisha Available Nightly</span>
+        <span class="ticker-item"><span class="ticker-sep"></span>Open Daily from 5 PM Till Late</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-img-wrap reveal">
+    <img src="images/exterior.png" class="about-img-main" alt="Booze & Banter Exterior">
+    <img src="images/interior.png" class="about-img-accent" alt="Interior">
+  </div>
+  <div class="about-text reveal">
+    <div class="section-label">Our Story</div>
+    <h2 class="section-title">Where Nairobi <em>Comes Alive</em></h2>
+    <div class="divider"></div>
+    <p>Booze & Banter is Nairobi's boldest nightlife destination — a <strong>Bar & Restaurant</strong> designed for those who refuse to settle for ordinary nights out.</p>
+    <p>Situated along <strong>Naivasha Road at Baraka Mall</strong>, we bring together the finest spirits, live DJ sets, shisha lounging, and a kitchen that doesn't quit — all under one roof that lights up the Nairobi skyline.</p>
+    <p>From intimate Thursday throwbacks to full-scale weekend fiestas, every night at B&B is a different kind of story.</p>
+    <div class="about-stats">
+      <div>
+        <div class="stat-num" data-target="5">0</div>
+        <div class="stat-label">Themed Nights</div>
+      </div>
+      <div>
+        <div class="stat-num" data-target="2">0</div>
+        <div class="stat-label">Floors of Vibes</div>
+      </div>
+      <div>
+        <div class="stat-num" data-target="7">0</div>
+        <div class="stat-label">Nights a Week</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section class="events" id="events">
+  <div class="events-header">
+    <div>
+      <div class="section-label">What's On</div>
+      <h2 class="section-title reveal">Upcoming <em>Events</em></h2>
+    </div>
+    <div class="events-filter">
+      <button class="filter-btn active" onclick="filterEvents('all', this)">All</button>
+      <button class="filter-btn" onclick="filterEvents('thursday', this)">Thursday</button>
+      <button class="filter-btn" onclick="filterEvents('friday', this)">Friday</button>
+      <button class="filter-btn" onclick="filterEvents('saturday', this)">Saturday</button>
+    </div>
+  </div>
+  <div class="events-grid" id="eventsGrid"></div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="gallery-header reveal">
+    <div class="section-label">The Atmosphere</div>
+    <h2 class="section-title">Inside <em>B&B</em></h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item" onclick="openModal(this)">
+      <img src="images/exterior.png" alt="Exterior">
+      <div class="gallery-item-overlay"><div class="gallery-expand">＋</div></div>
+    </div>
+    <div class="gallery-item" onclick="openModal(this)">
+      <img src="images/bar.png" alt="Bar">
+      <div class="gallery-item-overlay"><div class="gallery-expand">＋</div></div>
+    </div>
+    <div class="gallery-item" onclick="openModal(this)">
+      <img src="images/shisha.png" alt="Shisha Lounge">
+      <div class="gallery-item-overlay"><div class="gallery-expand">＋</div></div>
+    </div>
+    <div class="gallery-item" onclick="openModal(this)">
+      <img src="images/events.png" alt="Events">
+      <div class="gallery-item-overlay"><div class="gallery-expand">＋</div></div>
+    </div>
+    <div class="gallery-item" onclick="openModal(this)">
+      <img src="images/interior (2).png" alt="Lounge">
+      <div class="gallery-item-overlay"><div class="gallery-expand">＋</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU PREVIEW -->
+<section class="menu-preview" id="menu">
+  <div class="menu-left">
+    <div class="section-label reveal">What We Serve</div>
+    <h2 class="section-title reveal">Crafted <em>Drinks</em> &amp; Bold Bites</h2>
+    <div class="divider reveal"></div>
+    <p class="reveal" style="color:var(--light-gray);line-height:1.9;font-size:.88rem;font-weight:300;margin-bottom:14px;">
+      From handcrafted cocktails and premium spirits to a full restaurant menu — we've got every craving covered.
+    </p>
+    <div class="menu-categories reveal">
+      <div class="menu-cat">
+        <span class="menu-cat-name">Cocktails &amp; Spirits</span>
+        <span class="menu-cat-count">Curated Selection</span>
+        <span class="menu-arrow">→</span>
+      </div>
+      <div class="menu-cat">
+        <span class="menu-cat-name">Beers &amp; Wines</span>
+        <span class="menu-cat-count">Local &amp; Imported</span>
+        <span class="menu-arrow">→</span>
+      </div>
+      <div class="menu-cat">
+        <span class="menu-cat-name">Food Menu</span>
+        <span class="menu-cat-count">Full Restaurant</span>
+        <span class="menu-arrow">→</span>
+      </div>
+      <div class="menu-cat">
+        <span class="menu-cat-name">Shisha Lounge</span>
+        <span class="menu-cat-count">Premium Flavours</span>
+        <span class="menu-arrow">→</span>
+      </div>
+    </div>
+  </div>
+  <div class="menu-right">
+    <img src="images/bar.png" alt="Bar Interior">
+  </div>
+</section>
+
+<!-- VISIT -->
+<section class="visit" id="visit">
+  <div class="visit-content">
+    <div class="section-label reveal">Find Us</div>
+    <h2 class="section-title reveal">Come For the <em>Night,</em><br>Stay for the Story</h2>
+    <p class="reveal">Every night at Booze & Banter is a new chapter. Come write yours.</p>
+    <div class="visit-info reveal">
+      <div class="info-block">
+        <div class="info-block-label">Location</div>
+        <div class="info-block-value">Baraka Mall, Naivasha Road<br>Opp. TonnyWest Distributors<br>Nairobi</div>
+      </div>
+      <div class="info-block">
+        <div class="info-block-label">Hours</div>
+        <div class="info-block-value">Open Daily<br>From 5:00 PM<br>Till Late</div>
+      </div>
+      <div class="info-block">
+        <div class="info-block-label">Contact</div>
+        <div class="info-block-value">@booze_and_banter<br>on Instagram<br>DM for Reservations</div>
+      </div>
+    </div>
+    <div class="visit-btns reveal">
+      <a href="https://www.instagram.com/boozebanterke" class="btn-primary">Follow on Instagram</a>
+      <a href="#" class="btn-outline">Get Directions</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="logo-circle">
+          <!-- LOGO HERE TOO (footer version) -->
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="8" width="16" height="44" rx="2" stroke="#050505" stroke-width="3"/>
+            <rect x="34" y="8" width="16" height="44" rx="2" stroke="#050505" stroke-width="3"/>
+            <line x1="10" y1="30" x2="26" y2="30" stroke="#050505" stroke-width="3"/>
+            <line x1="34" y1="30" x2="50" y2="30" stroke="#050505" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="logo-text" style="color:var(--white)">Booze & Banter<span>Bar & Restaurant</span></div>
+      </div>
+      <p class="footer-brand-desc">Nairobi's boldest nightlife experience. Good drinks, great music, unforgettable nights.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#menu">Menu</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Nights</h4>
+      <ul>
+        <li><a href="#">Throwback Thursdays</a></li>
+        <li><a href="#">Friday Finesse</a></li>
+        <li><a href="#">Saturday Fiesta</a></li>
+        <li><a href="#">Sunday Session</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Location</h4>
+      <ul>
+        <li><a href="#">Baraka Mall</a></li>
+        <li><a href="#">Naivasha Road</a></li>
+        <li><a href="#">Nairobi, Kenya</a></li>
+        <li><a href="#">@booze_and_banter</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Booze & Banter. All rights reserved.</span>
+    <div class="social-links">
+      <a href="https://www.instagram.com/boozebanterke" class="social-link" title="Instagram">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+      </a>
+      <a href="#" class="social-link" title="Facebook">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      </a>
+      <a href="#" class="social-link" title="WhatsApp">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+      </a>
+    </div>
+    <span>Made with ♥ in Nairobi</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal()">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <img src="" class="modal-img" id="modalImg" alt="Gallery">
+</div>
+
+<script>
+  /* ── CURSOR ── */
+  const cursor = document.getElementById('cursor');
+  const ring   = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * .12; ry += (my - ry) * .12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  })();
+
+  /* ── NAV SCROLL ── */
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 70);
+  });
+
+  /* ── REVEAL ON SCROLL ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const revObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => revObs.observe(r));
+
+  /* ── COUNTER ANIMATION ── */
+  function animateCounter(el, target) {
+    let current = 0;
+    const step = Math.ceil(target / 30);
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current + (target === 5 ? '+' : '');
+      if (current >= target) clearInterval(timer);
+    }, 40);
+  }
+  const statsObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+          animateCounter(el, parseInt(el.dataset.target));
+        });
+        statsObs.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  const statsSection = document.querySelector('.about-stats');
+  if (statsSection) statsObs.observe(statsSection);
+
+  /* ── FLOATING PARTICLES ── */
+  const pContainer = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 3 + 1;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      bottom:${Math.random()*40}%;
+      --dur:${6 + Math.random()*8}s;
+      --delay:${Math.random()*6}s;
+      --op:${.15 + Math.random()*.25};
+    `;
+    pContainer.appendChild(p);
+  }
+
+  /* ── EVENTS DATA ── */
+  const events = [
+    {
+      day: "Every Thursday",
+      name: "Throwback Thursdays",
+      dj: "DJ Virtual Kim × DJ Iman",
+      type: "thursday", tag: "Weekly",
+      img: "images/Thursday.png"
+    },
+    {
+      day: "Every Friday",
+      name: "Friday Finesse",
+      dj: "DJ Nutcase × DJ Virtual Kim",
+      type: "friday", tag: "Weekly",
+      img: "images/Friday.png"
+    },
+    {
+      day: "Every Saturday",
+      name: "Saturday Fiesta",
+      dj: "DJ Dave × DJ Virtual Kim",
+      type: "saturday", tag: "Weekly",
+      img: "images/saturday.png"
+    },
+    {
+      day: "Special Event",
+      name: "Queen of Hearts",
+      dj: "Special Guest DJs",
+      type: "saturday", tag: "Special",
+      img: "images/queen-of-hearts.png"
+    },
+    {
+      day: "Every Sunday",
+      name: "Sunday Sessions",
+      dj: "DJ Virtual Kim",
+      type: "sunday", tag: "Weekly",
+      img: "images/sunday.png"
+    },
+    {
+      day: "Monthly",
+      name: "Hosted Nights",
+      dj: "Hosted by Nimmoh",
+      type: "friday", tag: "Monthly",
+      img: "images/hosted.png"
+    }
+  ];
+
+  function renderEvents(filter = 'all') {
+    const grid = document.getElementById('eventsGrid');
+    const filtered = filter === 'all' ? events : events.filter(e => e.type === filter);
+    const display = filtered.slice(0, 3);
+    grid.innerHTML = display.map(ev => `
+      <div class="event-card">
+        <img src="${ev.img}" class="event-card-img" alt="${ev.name}" onerror="this.style.opacity='.3'">
+        <div class="event-overlay">
+          <div class="event-day">${ev.day}</div>
+          <div class="event-name">${ev.name}</div>
+          <div class="event-details">${ev.dj}</div>
+        </div>
+        <div class="event-tag">${ev.tag}</div>
+      </div>
+    `).join('');
+  }
+
+  function filterEvents(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderEvents(type);
+  }
+
+  renderEvents();
+
+  /* ── GALLERY MODAL ── */
+  function openModal(el) {
+    document.getElementById('modalImg').src = el.querySelector('img').src;
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
